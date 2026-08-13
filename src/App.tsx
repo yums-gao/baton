@@ -9,6 +9,7 @@ import {
   ArrowIcon,
   BatonMark,
   CheckIcon,
+  CloseIcon,
   CopyIcon,
   FolderIcon,
   RefreshIcon,
@@ -24,6 +25,8 @@ import type {
   ScanResult,
 } from "./types";
 import "./App.css";
+
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
 const providerOrder: ProviderId[] = [
   "codex",
@@ -113,6 +116,7 @@ export default function App() {
   const [scanError, setScanError] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(true);
   const [query, setQuery] = useState("");
+  const [providerFilter, setProviderFilter] = useState<ProviderId | null>(null);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [target, setTarget] = useState<ProviderId | null>(null);
   const [mode, setMode] = useState<HandoffMode>("compact");
@@ -129,6 +133,7 @@ export default function App() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const operationIdRef = useRef(0);
   const activeOperationRef = useRef<number | null>(null);
+  const copyResetRef = useRef<number | null>(null);
 
   const selected = useMemo(
     () => scan?.sessions.find((session) => session.key === selectedKey) ?? null,
@@ -140,19 +145,26 @@ export default function App() {
     [scan],
   );
 
+  const presentProviders = useMemo(() => {
+    if (!scan) return [];
+    const seen = new Set(scan.sessions.map((session) => session.provider));
+    return providerOrder.filter((provider) => seen.has(provider));
+  }, [scan]);
+
   const visibleSessions = useMemo(() => {
     if (!scan) return [];
     const term = query.trim().toLocaleLowerCase();
-    if (!term) return scan.sessions;
-    return scan.sessions.filter((session) =>
-      [
+    return scan.sessions.filter((session) => {
+      if (providerFilter && session.provider !== providerFilter) return false;
+      if (!term) return true;
+      return [
         session.title,
         session.workspace ?? "",
         session.branch ?? "",
         providerDetails[session.provider].name,
-      ].some((value) => value.toLocaleLowerCase().includes(term)),
-    );
-  }, [query, scan]);
+      ].some((value) => value.toLocaleLowerCase().includes(term));
+    });
+  }, [providerFilter, query, scan]);
 
   const canHandoff = Boolean(
     selected &&
@@ -182,6 +194,11 @@ export default function App() {
         next.sessions.some((session) => session.key === current)
           ? current
           : (next.sessions[0]?.key ?? null),
+      );
+      setProviderFilter((current) =>
+        current && next.sessions.some((session) => session.provider === current)
+          ? current
+          : null,
       );
       setLiveMessage(
         next.sessions.length > 0
@@ -237,6 +254,12 @@ export default function App() {
 
   useEffect(() => {
     if (!selectedKey) return;
+    if (visibleSessions.some((session) => session.key === selectedKey)) return;
+    setSelectedKey(visibleSessions[0]?.key ?? null);
+  }, [selectedKey, visibleSessions]);
+
+  useEffect(() => {
+    if (!selectedKey) return;
     document.getElementById(sessionElementId(selectedKey))?.scrollIntoView({ block: "nearest" });
   }, [selectedKey]);
 
@@ -246,6 +269,14 @@ export default function App() {
     if (settingsOpen && !dialog.open) dialog.showModal();
     if (!settingsOpen && dialog.open) dialog.close();
   }, [settingsOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (copyResetRef.current != null) {
+        window.clearTimeout(copyResetRef.current);
+      }
+    };
+  }, []);
 
   const openSettings = useCallback((fromKeyboard: boolean) => {
     setSettingsKeyboardOpen(fromKeyboard);
@@ -423,6 +454,13 @@ export default function App() {
       await navigator.clipboard.writeText(handoff.launchCommand);
       setCopyLabel("已复制");
       setLiveMessage("启动命令已复制到剪贴板");
+      if (copyResetRef.current != null) {
+        window.clearTimeout(copyResetRef.current);
+      }
+      copyResetRef.current = window.setTimeout(() => {
+        setCopyLabel("复制启动命令");
+        copyResetRef.current = null;
+      }, 1800);
     } catch {
       setLiveMessage("复制失败，请从接力包目录手动运行启动器");
     }
@@ -482,7 +520,13 @@ export default function App() {
           <div class="sidebar-head">
             <div class="sidebar-title-row">
               <h1>本地会话</h1>
-              {scan && <span class="count-badge">{scan.sessions.length}</span>}
+              {scan && (
+                <span class="count-badge">
+                  {query.trim() || providerFilter
+                    ? `${visibleSessions.length}/${scan.sessions.length}`
+                    : scan.sessions.length}
+                </span>
+              )}
             </div>
             <label class="search-field">
               <SearchIcon size={15} />
@@ -507,8 +551,28 @@ export default function App() {
                   focusSession(key);
                 }}
               />
-              <kbd>⌘K</kbd>
+              <kbd>{isMac ? "⌘K" : "Ctrl+K"}</kbd>
             </label>
+            {presentProviders.length > 1 && (
+              <div class="agent-filters" role="toolbar" aria-label="按 Agent 筛选">
+                {presentProviders.map((provider) => (
+                  <button
+                    key={provider}
+                    class={`agent-filter${providerFilter === provider ? " is-active" : ""}`}
+                    type="button"
+                    aria-pressed={providerFilter === provider}
+                    aria-label={providerDetails[provider].name}
+                    title={providerDetails[provider].name}
+                    disabled={handoffBusy}
+                    onClick={() =>
+                      setProviderFilter((current) => (current === provider ? null : provider))
+                    }
+                  >
+                    <ProviderBadge provider={provider} size="small" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div
@@ -538,7 +602,14 @@ export default function App() {
             {scan && scan.sessions.length > 0 && visibleSessions.length === 0 && (
               <div class="list-state">
                 <strong>没有匹配结果</strong>
-                <button class="text-button" type="button" onClick={() => setQuery("")}>清除搜索</button>
+                <button
+                  class="text-button"
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setProviderFilter(null);
+                  }}
+                >清除筛选</button>
               </div>
             )}
             {visibleSessions.map((session) => (
@@ -563,7 +634,7 @@ export default function App() {
                 <span class="session-copy">
                   <span class="session-title">{session.title || "无标题会话"}</span>
                   <span class="session-meta">
-                    {providerDetails[session.provider].name} · {relativeTime(session.updatedAtMs)}
+                    {shortWorkspace(session.workspace)} · {relativeTime(session.updatedAtMs)}
                   </span>
                 </span>
               </button>
@@ -662,18 +733,6 @@ export default function App() {
                   </div>
                 </fieldset>
 
-                <section class="package-section" aria-labelledby="package-title">
-                  <div class="package-heading">
-                    <span id="package-title" class="section-label">接力内容</span>
-                    <span>只在递出时读取完整会话</span>
-                  </div>
-                  <div class="package-rows">
-                    <div><CheckIcon size={14} /><span><strong>任务脉络</strong><small>首个目标、约束与关键决定</small></span></div>
-                    <div><CheckIcon size={14} /><span><strong>最近对话</strong><small>{mode === "compact" ? "最近 20 条可移植消息" : "全部可读取的对话文本"}</small></span></div>
-                    <div><CheckIcon size={14} /><span><strong>工作区状态</strong><small>{selected.branch ? `分支 ${selected.branch}` : shortWorkspace(selected.workspace)}</small></span></div>
-                  </div>
-                </section>
-
                 <fieldset class="mode-section" disabled={handoffBusy} aria-busy={handoffBusy}>
                   <legend>
                     <span class="section-label">接力方式</span>
@@ -682,11 +741,11 @@ export default function App() {
                   <div class="mode-options">
                     <label>
                       <input type="radio" name="mode" value="compact" checked={mode === "compact"} onChange={() => setMode("compact")} />
-                      <span><strong>精简</strong><small>目标、决定与近期脉络</small></span>
+                      <span><strong>精简</strong><small>首个任务与最近 20 条</small></span>
                     </label>
                     <label>
                       <input type="radio" name="mode" value="full" checked={mode === "full"} onChange={() => setMode("full")} />
-                      <span><strong>完整</strong><small>可读取的全部对话文本</small></span>
+                      <span><strong>完整</strong><small>全部可读取的对话文本</small></span>
                     </label>
                   </div>
                 </fieldset>
@@ -765,7 +824,7 @@ export default function App() {
         <div class="dialog-panel">
           <header class="dialog-head">
             <div><span class="eyebrow">本机环境</span><h2 id="settings-title">Agent 状态</h2></div>
-            <button class="icon-button" type="button" aria-label="关闭设置" onClick={() => setSettingsOpen(false)}>×</button>
+            <button class="icon-button" type="button" aria-label="关闭设置" onClick={() => setSettingsOpen(false)}><CloseIcon /></button>
           </header>
           <p class="dialog-intro">接力棒自动查找本机命令和只读会话目录，不会上传数据。</p>
           <div class="agent-status-list">
@@ -778,7 +837,7 @@ export default function App() {
             ))}
           </div>
           <footer class="dialog-footer">
-            <span>⌘, 打开 · Esc 关闭</span>
+            <span>{isMac ? "⌘," : "Ctrl+,"} 打开 · Esc 关闭</span>
             <button class="secondary-button" type="button" disabled={isScanning || handoffBusy} onClick={() => void doScan()}><RefreshIcon size={14} />重新扫描</button>
           </footer>
         </div>

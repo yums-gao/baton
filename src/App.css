@@ -117,15 +117,22 @@ button:disabled {
 }
 
 .baton-stem {
-  stroke: var(--accent);
+  fill: var(--accent);
 }
 
 .baton-cap-start {
-  stroke: var(--baton-start);
+  fill: var(--baton-start);
 }
 
 .baton-cap-end {
-  stroke: var(--baton-end);
+  fill: var(--baton-end);
+}
+
+.baton-eye {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.55;
+  stroke-linecap: round;
 }
 
 .brand-mark {
@@ -158,6 +165,7 @@ button:disabled {
 .text-button,
 .session-item,
 .target-option,
+.agent-filter,
 .mode-options label {
   -webkit-tap-highlight-color: transparent;
 }
@@ -278,6 +286,31 @@ button:disabled {
   font-size: 9px;
 }
 
+.agent-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.agent-filter {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out), border-color 160ms var(--ease-out), background 160ms var(--ease-out);
+}
+
+.agent-filter.is-active {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+  background: var(--accent-soft);
+}
+
 .session-list {
   min-height: 0;
   flex: 1;
@@ -300,7 +333,7 @@ button:disabled {
   border-radius: 8px;
   background: transparent;
   text-align: left;
-  cursor: default;
+  cursor: pointer;
   transition: transform 120ms var(--ease-out);
 }
 
@@ -491,7 +524,7 @@ button:disabled {
 .relay-content {
   width: min(100%, 860px);
   margin: 0 auto;
-  padding: 26px clamp(24px, 5vw, 62px) 32px;
+  padding: 18px clamp(20px, 4vw, 48px) 20px;
 }
 
 .relay-heading {
@@ -499,7 +532,7 @@ button:disabled {
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-  padding-bottom: 18px;
+  padding-bottom: 12px;
 }
 
 .eyebrow,
@@ -515,7 +548,7 @@ button:disabled {
 .dialog-head h2 {
   margin: 4px 0 0;
   color: var(--text);
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 675;
   letter-spacing: -0.025em;
   line-height: 1.25;
@@ -527,7 +560,7 @@ button:disabled {
   flex-wrap: wrap;
   align-items: center;
   gap: 7px 16px;
-  padding: 8px 0 15px;
+  padding: 6px 0 10px;
   border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
   font-size: 11px;
@@ -552,7 +585,7 @@ button:disabled {
   grid-template-columns: minmax(90px, 1fr) minmax(60px, 120px) minmax(90px, 1fr);
   align-items: center;
   gap: 12px;
-  padding: 17px 0 3px;
+  padding: 12px 0 2px;
   color: var(--text-secondary);
   font-size: 11px;
   font-weight: 620;
@@ -615,71 +648,8 @@ fieldset legend {
 }
 
 .target-section {
-  padding: 22px 0 24px;
+  padding: 14px 0 16px;
   border-bottom: 1px solid var(--border);
-}
-
-.package-section {
-  padding: 21px 0 22px;
-  border-bottom: 1px solid var(--border);
-}
-
-.package-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 10px;
-  color: var(--text-tertiary);
-  font-size: 11px;
-}
-
-.package-rows {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-raised);
-  overflow: hidden;
-}
-
-.package-rows > div {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  align-items: center;
-  gap: 7px;
-  min-height: 52px;
-  padding: 8px 9px;
-  border-right: 1px solid var(--border);
-}
-
-.package-rows > div:last-child {
-  border-right: 0;
-}
-
-.package-rows svg {
-  color: var(--success);
-}
-
-.package-rows span {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-}
-
-.package-rows strong {
-  font-size: 11px;
-  font-weight: 630;
-  line-height: 15px;
-}
-
-.package-rows small {
-  overflow: hidden;
-  color: var(--text-tertiary);
-  font-size: 11px;
-  line-height: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .target-grid {
@@ -694,7 +664,7 @@ fieldset legend {
   grid-template-columns: 25px minmax(0, 1fr) 16px;
   align-items: center;
   gap: 8px;
-  min-height: 52px;
+  min-height: 44px;
   padding: 7px 8px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -770,7 +740,7 @@ fieldset legend {
 }
 
 .mode-section {
-  padding: 22px 0 8px;
+  padding: 14px 0 4px;
 }
 
 .mode-options {
@@ -783,7 +753,7 @@ fieldset legend {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 54px;
+  min-height: 46px;
   padding: 8px 10px 8px 34px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -823,7 +793,7 @@ fieldset legend {
   grid-template-columns: 28px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 14px;
   padding: 11px;
   border: 1px solid;
   border-radius: 9px;
@@ -1050,7 +1020,7 @@ fieldset legend {
 }
 
 .dialog-head h2 {
-  font-size: 18px;
+  font-size: 19px;
 }
 
 .dialog-head .icon-button {
@@ -1120,7 +1090,8 @@ fieldset legend {
 
 @media (hover: hover) and (pointer: fine) {
   .icon-button:not(:disabled):hover,
-  .session-item:not([aria-selected="true"]):hover {
+  .session-item:not([aria-selected="true"]):hover,
+  .agent-filter:not(:disabled):not(.is-active):hover {
     background: color-mix(in srgb, var(--text) 5%, transparent);
   }
 
@@ -1145,6 +1116,7 @@ fieldset legend {
   .session-item:not(:disabled):active:not(:focus-visible),
   .target-option:not(.is-unavailable, .is-locked):active,
   .mode-section:not(:disabled) .mode-options label:active,
+  .agent-filter:not(:disabled):active:not(:focus-visible),
   .text-button:active:not(:focus-visible) {
     transform: scale(0.98);
   }
@@ -1163,19 +1135,6 @@ fieldset legend {
     grid-column: 2;
   }
 
-  .package-rows {
-    grid-template-columns: 1fr;
-  }
-
-  .package-rows > div {
-    min-height: 44px;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .package-rows > div:last-child {
-    border-bottom: 0;
-  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1242,6 +1201,7 @@ fieldset legend {
   .text-button,
   .session-item,
   .target-option,
+  .agent-filter,
   .mode-options label,
   .dialog-panel,
   .settings-dialog::backdrop {
@@ -1259,6 +1219,7 @@ fieldset legend {
   .text-button:active,
   .session-item:active,
   .target-option:active,
+  .agent-filter:active,
   .mode-options label:active,
   .dialog-panel,
   .result-panel.is-success.with-motion .result-icon svg {

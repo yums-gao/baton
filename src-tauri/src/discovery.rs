@@ -204,12 +204,30 @@ fn scan_codex() -> Result<Vec<SessionSummary>> {
     scan_codex_connection(&connection)
 }
 
+fn threads_has_column(connection: &Connection, column: &str) -> Result<bool> {
+    let mut statement = connection.prepare("PRAGMA table_info(threads)")?;
+    let names = statement.query_map([], |row| row.get::<_, String>(1))?;
+    for name in names {
+        if name? == column {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 fn scan_codex_connection(connection: &Connection) -> Result<Vec<SessionSummary>> {
-    let mut statement = connection.prepare(
+    let exclude_subagents = threads_has_column(connection, "thread_source")?;
+    let sql = if exclude_subagents {
         "SELECT id, rollout_path, created_at_ms, updated_at_ms, cwd, title, git_branch, model, preview \
          FROM threads WHERE archived = 0 AND rollout_path <> '' \
-         ORDER BY updated_at_ms DESC LIMIT ?1",
-    )?;
+         AND COALESCE(thread_source, '') <> 'subagent' \
+         ORDER BY updated_at_ms DESC LIMIT ?1"
+    } else {
+        "SELECT id, rollout_path, created_at_ms, updated_at_ms, cwd, title, git_branch, model, preview \
+         FROM threads WHERE archived = 0 AND rollout_path <> '' \
+         ORDER BY updated_at_ms DESC LIMIT ?1"
+    };
+    let mut statement = connection.prepare(sql)?;
     let rows = statement.query_map([MAX_SESSIONS_PER_PROVIDER as i64], |row| {
         let id: String = row.get(0)?;
         let locator: String = row.get(1)?;
@@ -725,6 +743,64 @@ mod tests {
         assert_eq!(sessions[0].session_id, "fixture-current-schema");
         assert_eq!(sessions[0].updated_at_ms, 2000);
         assert_eq!(sessions[0].size_bytes, Some(7));
+    }
+
+
+    #[test]
+    fn codex_scan_excludes_subagent_threads_when_thread_source_exists() {
+        let temporary = TempDir::new().unwrap();
+        let database_path = temporary.path().join("state_5.sqlite");
+        let rollout_path = temporary.path().join("rollout.jsonl");
+        fs::write(&rollout_path, b"fixture").unwrap();
+
+        let connection = Connection::open(&database_path).unwrap();
+        connection
+            .execute_batch(
+                "CREATE TABLE threads (
+                    id TEXT PRIMARY KEY,
+                    rollout_path TEXT NOT NULL,
+                    created_at_ms INTEGER,
+                    updated_at_ms INTEGER,
+                    cwd TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    git_branch TEXT,
+                    model TEXT,
+                    preview TEXT NOT NULL,
+                    archived INTEGER NOT NULL,
+                    has_user_event INTEGER NOT NULL,
+                    thread_source TEXT
+                );",
+            )
+            .unwrap();
+        connection
+            .execute(
+                "INSERT INTO threads VALUES (?1, ?2, 1000, 2000, ?3, ?4, NULL, NULL, '', 0, 1, 'user')",
+                (
+                    "fixture-user",
+                    rollout_path.to_string_lossy().as_ref(),
+                    "/fixture/workspace",
+                    "Shared Codex title",
+                ),
+            )
+            .unwrap();
+        connection
+            .execute(
+                "INSERT INTO threads VALUES (?1, ?2, 1000, 2500, ?3, ?4, NULL, NULL, '', 0, 1, 'subagent')",
+                (
+                    "fixture-subagent",
+                    rollout_path.to_string_lossy().as_ref(),
+                    "/fixture/workspace",
+                    "Shared Codex title",
+                ),
+            )
+            .unwrap();
+        drop(connection);
+
+        let connection = open_read_only(&database_path).unwrap();
+        let sessions = scan_codex_connection(&connection).unwrap();
+
+        assert_eq!(sessions.len(), 1);
+        assert_eq!(sessions[0].session_id, "fixture-user");
     }
 
     #[test]
