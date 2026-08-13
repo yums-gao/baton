@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="接力棒">
+  <defs>
+    <clipPath id="baton-shape">
+      <rect x="176" y="405" width="672" height="214" rx="107" />
+    </clipPath>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="28" stdDeviation="30" flood-color="#171917" flood-opacity="0.2" />
+    </filter>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="224" fill="#f7f7f4" />
+  <rect x="33" y="33" width="958" height="958" rx="223" fill="none" stroke="#dedfd9" stroke-width="2" />
+  <g transform="rotate(-28 512 512)" filter="url(#shadow)">
+    <rect x="176" y="405" width="672" height="214" rx="107" fill="#6677df" />
+    <g clip-path="url(#baton-shape)">
+      <rect x="176" y="405" width="168" height="214" fill="#232622" />
+      <rect x="680" y="405" width="168" height="214" fill="#d96d4b" />
+      <path d="M214 443h596" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity="0.24" stroke-width="18" />
+    </g>
+  </g>
+</svg>

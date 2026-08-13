@@ -1,0 +1,6 @@
+{"version":"fixture","kind":"Prompt","data":{"content":[{"kind":"text","text":"hello fixture"}],"meta":{"timestamp":1}}}
+{"version":"fixture","kind":"ToolResults","data":{"content":[{"kind":"text","text":"hello fixture"}],"meta":{"timestamp":2}}}
+{"version":"fixture","kind":"AssistantMessage","data":{"content":[{"kind":"thinking","data":"hello fixture"},{"kind":"text","text":"hello fixture"},{"kind":"toolUse","data":"hello fixture"}],"meta":{"timestamp":3}}}
+{"version":"fixture","kind":"Clear","data":{}}
+{"version":"fixture","kind":"Prompt","data":{"content":[{"kind":"text","text":"hello fixture"}],"meta":{"timestamp":4}}}
+{"version":"fixture","kind":"AssistantMessage","data":{"content":[{"kind":"text","text":"hello fixture"}],"meta":{"timestamp":5}}}

@@ -1,0 +1,6 @@
+{"type":"session","version":3,"id":"fixture-pi","timestamp":"2026-01-01T00:00:00Z","cwd":"/fixture/project"}
+{"type":"message","id":"fixture-pi-user","parentId":null,"message":{"role":"user","content":[{"type":"text","text":"hello fixture"}],"timestamp":1000}}
+{"type":"message","id":"fixture-pi-stale","parentId":"fixture-pi-user","message":{"role":"assistant","content":[{"type":"text","text":"hello fixture"}],"timestamp":2000}}
+{"type":"message","id":"fixture-pi-tool-only","parentId":"fixture-pi-user","message":{"role":"assistant","content":[{"type":"toolCall","name":"fixture-tool"}],"timestamp":2500}}
+{"type":"message","id":"fixture-pi-tool-result","parentId":"fixture-pi-tool-only","message":{"role":"toolResult","content":[{"type":"text","text":"hello fixture"}],"timestamp":2600}}
+{"type":"message","id":"fixture-pi-current","parentId":"fixture-pi-tool-result","message":{"role":"assistant","content":[{"type":"thinking_text","text":"hidden fixture reasoning"},{"type":"thinking","thinking":"hello fixture"},{"type":"text","text":"hello fixture"},{"type":"toolResult","content":"hello fixture"}],"timestamp":3000}}
