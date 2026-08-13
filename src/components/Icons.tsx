@@ -19,17 +19,21 @@ function Icon({ size = 16, children, ...props }: IconProps) {
   );
 }
 
-export function BatonMark({ size = 24, ...props }: IconProps) {
+export function HighFiveMark({ size = 24, ...props }: IconProps) {
   return (
     <Icon size={size} {...props}>
-      <polygon class="baton-stem" points="2.4,6.6 7.4,8.6 1.8,11.4" />
-      <circle class="baton-cap-end" cx="20.4" cy="7.6" r="1.45" />
-      <circle class="baton-stem" cx="7.1" cy="13.6" r="5.05" />
-      <circle class="baton-cap-end" cx="16.9" cy="13.6" r="5.05" />
-      <path class="baton-eye" d="M7.6 12.5 9.5 14.6" />
-      <path class="baton-eye" d="M16.4 12.5 14.5 14.6" />
-      <rect class="baton-stem" x="10.55" y="12.95" width="1.5" height="1.35" rx="0.67" />
-      <rect class="baton-cap-end" x="12" y="12.95" width="1.5" height="1.35" rx="0.67" />
+      <path class="high-five-spark" d="m10 4 2-2 2 2" />
+      <path class="high-five-arm" d="M7.7 13.2c1.2-.9 1.8-2.5 2.2-4.2l.5-2.1M16.3 13.2c-1.2-.9-1.8-2.5-2.2-4.2l-.5-2.1" />
+      <path class="high-five-seam" d="M12 6.1v2.3" />
+      <path class="high-five-feet" d="M4.8 19.3v1M8.3 19.3v1M15.7 19.3v1M19.2 19.3v1" />
+      <circle class="high-five-head" cx="6.6" cy="15.6" r="4.4" />
+      <circle class="high-five-head" cx="17.4" cy="15.6" r="4.4" />
+      <path class="high-five-antenna" d="M6.6 11.1V9.8M17.4 11.1V9.8" />
+      <circle class="high-five-spark-fill" cx="6.6" cy="9.1" r=".75" />
+      <circle class="high-five-spark-fill" cx="17.4" cy="9.1" r=".75" />
+      <rect class="high-five-face" x="4.25" y="14.1" width="4.7" height="2.8" rx="1.4" />
+      <rect class="high-five-face" x="15.05" y="14.1" width="4.7" height="2.8" rx="1.4" />
+      <path class="high-five-eyes" d="M5.4 15.8c.25-.5.65-.5.9 0M7.2 15.8c.25-.5.65-.5.9 0M16.2 15.8c.25-.5.65-.5.9 0M18 15.8c.25-.5.65-.5.9 0" />
     </Icon>
   );
 }

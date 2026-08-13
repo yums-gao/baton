@@ -24,8 +24,7 @@
   --primary-bg: #4f5fc2;
   --primary-hover: #4656b5;
   --primary-text: #ffffff;
-  --baton-start: #232622;
-  --baton-end: #d96d4b;
+  --high-five-accent: #e5a300;
   --success: #2f7d45;
   --success-soft: #e8f5ea;
   --danger: #a74339;
@@ -104,6 +103,7 @@ button:disabled {
   height: 100%;
   padding: 0 14px;
   border-right: 1px solid var(--border);
+  color: var(--text);
   font-size: 13px;
   font-weight: 690;
   letter-spacing: -0.01em;
@@ -113,34 +113,86 @@ button:disabled {
 .empty-mark {
   display: inline-grid;
   place-items: center;
-  color: var(--accent);
+  color: var(--text);
 }
 
-.baton-stem {
-  fill: var(--accent);
-}
-
-.baton-cap-start {
-  fill: var(--baton-start);
-}
-
-.baton-cap-end {
-  fill: var(--baton-end);
-}
-
-.baton-eye {
+.high-five-arm,
+.high-five-head,
+.high-five-antenna,
+.high-five-feet {
   fill: none;
-  stroke: var(--text);
+  stroke: currentColor;
   stroke-width: 1.55;
   stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.high-five-arm {
+  stroke-width: 2.25;
+}
+
+.high-five-head {
+  fill: currentColor;
+  stroke-width: 0;
+}
+
+.high-five-feet {
+  stroke-width: 1.8;
+}
+
+.high-five-seam {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 0.55;
+  stroke-linecap: round;
+}
+
+.high-five-spark {
+  fill: none;
+  stroke: var(--high-five-accent);
+  stroke-width: 1.65;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.high-five-spark-fill,
+.high-five-eyes {
+  fill: var(--high-five-accent);
+  stroke: var(--high-five-accent);
+}
+
+.high-five-eyes {
+  fill: none;
+  stroke-width: 0.65;
+  stroke-linecap: round;
+}
+
+.high-five-face {
+  fill: var(--surface-raised);
+}
+
+.primary-button .high-five-face {
+  fill: var(--primary-bg);
 }
 
 .brand-mark {
   width: 25px;
   height: 25px;
-  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+  border: 1px solid color-mix(in srgb, var(--high-five-accent) 42%, var(--border));
   border-radius: 7px;
-  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--high-five-accent) 13%, var(--surface-raised));
+}
+
+.brand-mark.app-icon {
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+}
+
+.brand-mark.app-icon img {
+  display: block;
+  width: 25px;
+  height: 25px;
 }
 
 .toolbar-status {
@@ -601,21 +653,18 @@ button:disabled {
   color: var(--accent);
 }
 
-.baton-connector {
-  display: grid;
-  width: 58px;
-  height: 14px;
+.high-five-connector {
+  display: inline-grid;
+  width: 32px;
+  height: 28px;
   flex: none;
-  grid-template-columns: 12px 1fr 12px;
-  overflow: hidden;
-  border-radius: 999px;
-  box-shadow: 0 2px 7px rgb(30 32 30 / 12%);
-  transform: rotate(-7deg);
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+  box-shadow: 0 2px 7px rgb(30 32 30 / 8%);
 }
-
-.baton-connector i:nth-child(1) { background: var(--baton-start); }
-.baton-connector i:nth-child(2) { background: var(--accent); }
-.baton-connector i:nth-child(3) { background: var(--baton-end); }
 
 .direction-line::before,
 .direction-line::after {
@@ -819,16 +868,31 @@ fieldset legend {
   background: var(--success);
 }
 
+.result-icon .high-five-spark,
+.result-icon .high-five-spark-fill,
+.result-icon .high-five-eyes {
+  stroke: currentColor;
+  fill: none;
+}
+
+.result-icon .high-five-spark-fill {
+  fill: currentColor;
+}
+
+.result-icon .high-five-face {
+  fill: var(--success);
+}
+
 .is-failure .result-icon {
   background: var(--danger);
 }
 
 .result-panel.is-success.with-motion .result-icon svg {
-  animation: baton-pass 160ms var(--ease-out);
+  animation: handoff-confirm 160ms var(--ease-out);
 }
 
-@keyframes baton-pass {
-  from { transform: translateX(-10px); }
+@keyframes handoff-confirm {
+  from { transform: translateX(-6px); }
   to { transform: translateX(0); }
 }
 
@@ -1154,8 +1218,7 @@ fieldset legend {
     --primary-bg: #8996ec;
     --primary-hover: #a3adf5;
     --primary-text: #161817;
-    --baton-start: #eef0e9;
-    --baton-end: #ef8c6d;
+    --high-five-accent: #ffc238;
     --success: #72c185;
     --success-soft: #1d3323;
     --danger: #e38278;
@@ -1167,7 +1230,7 @@ fieldset legend {
   }
 
   .brand-mark {
-    border-color: #4c5486;
+    border-color: color-mix(in srgb, var(--high-five-accent) 42%, var(--border));
   }
 
   .provider-blue { color: #8ab6df; background: #1c2e3f; }

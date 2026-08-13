@@ -7,11 +7,11 @@ import {
 } from "./api";
 import {
   ArrowIcon,
-  BatonMark,
   CheckIcon,
   CloseIcon,
   CopyIcon,
   FolderIcon,
+  HighFiveMark,
   RefreshIcon,
   SearchIcon,
   SettingsIcon,
@@ -24,6 +24,7 @@ import type {
   ProviderId,
   ScanResult,
 } from "./types";
+import appIconUrl from "../src-tauri/icons/icon.svg";
 import "./App.css";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -485,7 +486,7 @@ export default function App() {
     <main class="app-shell" aria-label="接力棒">
       <header class="toolbar">
         <div class="brand">
-          <span class="brand-mark"><BatonMark size={18} /></span>
+          <span class="brand-mark app-icon"><img src={appIconUrl} alt="" /></span>
           <span>接力棒</span>
         </div>
         <div class="toolbar-status">
@@ -594,7 +595,7 @@ export default function App() {
             )}
             {scan && scan.sessions.length === 0 && (
               <div class="list-state">
-                <span class="empty-mark"><BatonMark /></span>
+                <span class="empty-mark"><HighFiveMark /></span>
                 <strong>还没有本地会话</strong>
                 <span>使用任一支持的 Agent 后，再回来扫描。</span>
               </div>
@@ -670,7 +671,7 @@ export default function App() {
           <div class="relay-scroll">
             {!selected && !isScanning && !scanError && (
               <div class="main-empty">
-                <span class="empty-mark"><BatonMark size={28} /></span>
+                <span class="empty-mark"><HighFiveMark size={30} /></span>
                 <h2>选择一段会话</h2>
                 <p>从左侧选择源会话，再把上下文交给另一个 Agent。</p>
               </div>
@@ -696,7 +697,7 @@ export default function App() {
                 <div class="relay-direction" aria-hidden="true">
                   <span>{providerDetails[selected.provider].name}</span>
                   <span class="direction-line">
-                    <span class="baton-connector"><i /><i /><i /></span>
+                    <span class="high-five-connector"><HighFiveMark size={22} /></span>
                   </span>
                   <span>{target ? providerDetails[target].name : "选择接棒 Agent"}</span>
                 </div>
@@ -752,7 +753,7 @@ export default function App() {
 
                 {phase === "success" && handoff && (
                   <div class={`result-panel is-success${successMotion ? " with-motion" : ""}`} role="status">
-                    <span class="result-icon"><BatonMark /></span>
+                    <span class="result-icon"><HighFiveMark size={22} /></span>
                     <div class="result-copy">
                       <strong>接力棒已经递出</strong>
                       <span>{handoff.messageCount} 条消息 · {formatSize(handoff.sizeBytes)} · 已在新终端打开</span>
@@ -802,7 +803,7 @@ export default function App() {
             >
               {showSpinner && (phase === "preparing" || phase === "launching") && <Spinner />}
               {phase === "preparing" ? "正在准备" : phase === "launching" ? "正在打开" : "递出接力棒"}
-              {phase !== "preparing" && phase !== "launching" && <ArrowIcon />}
+              {phase !== "preparing" && phase !== "launching" && <HighFiveMark size={17} />}
             </button>
           </footer>
         </section>

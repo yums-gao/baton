@@ -1,11 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="接力棒">
-  <rect x="32" y="32" width="960" height="960" rx="224" fill="#f7f7f4"/>
-  <polygon points="230,352 348,394 192,476" fill="#6677df"/>
-  <circle cx="784" cy="380" r="49" fill="#d96d4b"/>
-  <circle cx="338" cy="553" r="159" fill="#6677df"/>
-  <circle cx="686" cy="553" r="159" fill="#d96d4b"/>
-  <path d="M358 532 L410 588" fill="none" stroke="#20211f" stroke-width="26" stroke-linecap="round"/>
-  <path d="M666 532 L614 588" fill="none" stroke="#20211f" stroke-width="26" stroke-linecap="round"/>
-  <rect x="422" y="526" width="90" height="54" rx="27" fill="#6677df"/>
-  <rect x="512" y="526" width="90" height="54" rx="27" fill="#d96d4b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="两个圆头 Agent 开心击掌">
+  <rect x="32" y="32" width="960" height="960" rx="224" fill="#faf5ec"/>
+  <path d="m449 260 63-68 63 68" fill="none" stroke="#ffb800" stroke-width="30" stroke-linecap="square" stroke-linejoin="miter"/>
+  <ellipse cx="294" cy="752" rx="132" ry="22" fill="#ded5c5" opacity=".68"/>
+  <ellipse cx="730" cy="752" rx="132" ry="22" fill="#ded5c5" opacity=".68"/>
+  <ellipse cx="258" cy="714" rx="50" ry="57" fill="#292c2b" transform="rotate(8 258 714)"/>
+  <ellipse cx="344" cy="710" rx="50" ry="57" fill="#292c2b" transform="rotate(-8 344 710)"/>
+  <ellipse cx="680" cy="710" rx="50" ry="57" fill="#292c2b" transform="rotate(8 680 710)"/>
+  <ellipse cx="766" cy="714" rx="50" ry="57" fill="#292c2b" transform="rotate(-8 766 714)"/>
+  <path d="M391 522c49-35 73-93 91-151l13-42" fill="none" stroke="#292c2b" stroke-width="82" stroke-linecap="round"/>
+  <path d="M633 522c-49-35-73-93-91-151l-13-42" fill="none" stroke="#292c2b" stroke-width="82" stroke-linecap="round"/>
+  <path d="M512 304v76" stroke="#faf5ec" stroke-width="10" stroke-linecap="round"/>
+  <g transform="rotate(-5 292 576)">
+    <path d="M291 422v-61" stroke="#292c2b" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="291" cy="337" r="31" fill="#ffb800"/>
+    <rect x="132" y="405" width="324" height="305" rx="151" fill="#fffaf0" stroke="#292c2b" stroke-width="28"/>
+    <rect x="186" y="479" width="222" height="128" rx="61" fill="#292c2b"/>
+    <path d="M240 552c11-23 31-23 42 0M313 552c11-23 31-23 42 0" fill="none" stroke="#ffbf19" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="133" cy="566" r="42" fill="#292c2b"/>
+    <circle cx="133" cy="566" r="21" fill="#3c403e"/>
+  </g>
+  <g transform="rotate(4 732 576)">
+    <path d="M733 422v-61" stroke="#292c2b" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="733" cy="337" r="31" fill="#ffb800"/>
+    <rect x="568" y="405" width="324" height="305" rx="151" fill="#fffaf0" stroke="#292c2b" stroke-width="28"/>
+    <rect x="616" y="479" width="222" height="128" rx="61" fill="#292c2b"/>
+    <path d="M670 552c11-23 31-23 42 0M743 552c11-23 31-23 42 0" fill="none" stroke="#ffbf19" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="891" cy="566" r="42" fill="#292c2b"/>
+    <circle cx="891" cy="566" r="21" fill="#3c403e"/>
+  </g>
 </svg>
