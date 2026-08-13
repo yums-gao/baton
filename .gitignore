@@ -21,3 +21,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Generated when building icon.icns
+src-tauri/icons/icon.iconset/
