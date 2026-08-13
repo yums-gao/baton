@@ -1,8 +1,8 @@
-# 接力棒 Agent Guide
+# Baton Agent Guide
 
 ## Project scope
 
-接力棒 is a small, fast, local-first desktop utility for handing coding-agent context from one agent to another. Keep implementation work narrow: local session discovery, normalization, handoff, and launching. Do not add cloud services, accounts, telemetry, or unrelated platform features unless the user explicitly asks for them.
+Baton (接力棒) is a small, fast, local-first desktop utility for handing coding-agent context from one agent to another. Keep implementation work narrow: local session discovery, normalization, handoff, and launching. Do not add cloud services, accounts, telemetry, or unrelated platform features unless the user explicitly asks for them.
 
 ## Stack
 

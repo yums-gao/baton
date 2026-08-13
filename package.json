@@ -2,6 +2,7 @@
   "name": "baton",
   "private": true,
   "version": "0.1.0",
+  "description": "Local-first desktop app for handing coding-agent context from one agent to another",
   "type": "module",
   "scripts": {
     "dev": "vite",
