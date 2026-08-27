@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
+  chatSupportedAgents,
   createHandoff,
   launchHandoff,
+  listConversations,
   revealHandoff,
   scanSessions,
 } from "./api";
@@ -17,8 +19,12 @@ import {
   SettingsIcon,
   WarningIcon,
 } from "./components/Icons";
+import { Chat } from "./components/Chat";
+import { NewChatDialog } from "./components/NewChatDialog";
 import type {
   AgentInfo,
+  BatonConversation,
+  ConversationHandle,
   HandoffMode,
   HandoffResult,
   ProviderId,
@@ -36,6 +42,8 @@ const providerOrder: ProviderId[] = [
   "opencode",
   "kiro",
   "cursor",
+  "devin",
+  "agy",
 ];
 
 const providerDetails: Record<
@@ -48,6 +56,8 @@ const providerDetails: Record<
   opencode: { name: "OpenCode", short: "OC", tone: "green" },
   kiro: { name: "Kiro CLI", short: "KI", tone: "pink" },
   cursor: { name: "Cursor Agent", short: "CU", tone: "gray" },
+  devin: { name: "Devin", short: "DV", tone: "teal" },
+  agy: { name: "AGY", short: "AG", tone: "indigo" },
 };
 
 type HandoffPhase =
@@ -130,6 +140,13 @@ export default function App() {
   const [settingsKeyboardOpen, setSettingsKeyboardOpen] = useState(false);
   const [copyLabel, setCopyLabel] = useState("复制启动命令");
   const [successMotion, setSuccessMotion] = useState(false);
+  const [conversations, setConversations] = useState<BatonConversation[]>([]);
+  const [chatAgents, setChatAgents] = useState<ProviderId[]>([]);
+  const [newChatOpen, setNewChatOpen] = useState(false);
+  const [activeChat, setActiveChat] = useState<{
+    conversation: BatonConversation;
+    runId: string | null;
+  } | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const operationIdRef = useRef(0);
@@ -221,6 +238,22 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Load Baton conversations and chat-supported agents on mount.
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [convs, agents] = await Promise.all([
+          listConversations(),
+          chatSupportedAgents(),
+        ]);
+        setConversations(convs);
+        setChatAgents(agents);
+      } catch {
+        // Non-fatal — the handoff view still works without chat.
+      }
+    })();
+  }, []);
+
   useEffect(() => {
     const busy = isScanning || phase === "preparing" || phase === "launching";
     if (!busy) {
@@ -282,6 +315,37 @@ export default function App() {
   const openSettings = useCallback((fromKeyboard: boolean) => {
     setSettingsKeyboardOpen(fromKeyboard);
     setSettingsOpen(true);
+  }, []);
+
+  const handleNewChat = useCallback((handle: ConversationHandle) => {
+    setNewChatOpen(false);
+    setConversations((prev) => [handle.conversation, ...prev]);
+    setActiveChat({ conversation: handle.conversation, runId: handle.runId });
+    setSelectedKey(null);
+  }, []);
+
+  const handleConversationUpdated = useCallback(
+    (updated: BatonConversation) => {
+      setConversations((prev) =>
+        prev.map((c) => (c.id === updated.id ? updated : c)),
+      );
+      setActiveChat((current) =>
+        current && current.conversation.id === updated.id
+          ? { ...current, conversation: updated }
+          : current,
+      );
+    },
+    [],
+  );
+
+  const selectConversation = useCallback((conv: BatonConversation) => {
+    setSelectedKey(null);
+    setActiveChat({ conversation: conv, runId: null });
+  }, []);
+
+  const selectDiscoveredSession = useCallback((key: string) => {
+    setActiveChat(null);
+    setSelectedKey(key);
   }, []);
 
   const doHandoff = useCallback(async (fromKeyboard = false) => {
@@ -387,12 +451,18 @@ export default function App() {
     const onKeyDown = (event: KeyboardEvent) => {
       const command = event.metaKey || event.ctrlKey;
       const key = event.key.toLocaleLowerCase();
-      const dialogOpen = settingsOpen || Boolean(dialogRef.current?.open);
+      const dialogOpen = settingsOpen || Boolean(dialogRef.current?.open) || newChatOpen;
 
       if (dialogOpen) {
-        if (command && (key === "k" || event.key === "," || event.key === "Enter")) {
+        if (command && (key === "k" || event.key === "," || event.key === "Enter" || key === "n")) {
           event.preventDefault();
         }
+        return;
+      }
+
+      if (command && key === "n") {
+        event.preventDefault();
+        setNewChatOpen(true);
         return;
       }
 
@@ -495,6 +565,17 @@ export default function App() {
         </div>
         <div class="toolbar-actions">
           <button
+            class="new-chat-button"
+            type="button"
+            aria-label="新建对话"
+            title="新建对话（⌘N）"
+            disabled={handoffBusy}
+            onClick={() => setNewChatOpen(true)}
+          >
+            <HighFiveMark size={16} />
+            <span>新对话</span>
+          </button>
+          <button
             class="icon-button"
             type="button"
             aria-label="重新扫描会话"
@@ -520,7 +601,41 @@ export default function App() {
         <aside class="sidebar" aria-label="本地会话">
           <div class="sidebar-head">
             <div class="sidebar-title-row">
-              <h1>本地会话</h1>
+              <h1>对话</h1>
+              {conversations.length > 0 && (
+                <span class="count-badge">{conversations.length}</span>
+              )}
+            </div>
+
+            {conversations.length > 0 && (
+              <div class="conversation-list" role="listbox" aria-label="Baton 对话">
+                {conversations.map((conv) => (
+                  <button
+                    key={conv.id}
+                    class={`conversation-item${activeChat?.conversation.id === conv.id ? " is-active" : ""}`}
+                    type="button"
+                    role="option"
+                    aria-selected={activeChat?.conversation.id === conv.id}
+                    onClick={() => selectConversation(conv)}
+                  >
+                    <ProviderBadge provider={conv.agent} size="small" />
+                    <span class="session-copy">
+                      <span class="session-title">{conv.title}</span>
+                      <span class="session-meta">
+                        {shortWorkspace(conv.workingDirectory)} · {relativeTime(conv.updatedAtMs)}
+                      </span>
+                    </span>
+                    {conv.status === "running" && <Spinner />}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div class="sidebar-divider">
+              <span>发现的会话</span>
+            </div>
+
+            <div class="sidebar-title-row">
               {scan && (
                 <span class="count-badge">
                   {query.trim() || providerFilter
@@ -624,10 +739,10 @@ export default function App() {
                 aria-selected={selectedKey === session.key}
                 disabled={handoffBusy}
                 tabIndex={focusableVisibleKey === session.key ? 0 : -1}
-                onClick={() => setSelectedKey(session.key)}
+                onClick={() => selectDiscoveredSession(session.key)}
                 onFocus={() => {
                   if (!handoffBusy && selectedKey !== session.key) {
-                    setSelectedKey(session.key);
+                    selectDiscoveredSession(session.key);
                   }
                 }}
               >
@@ -649,6 +764,13 @@ export default function App() {
           )}
         </aside>
 
+        {activeChat ? (
+          <Chat
+            conversation={activeChat.conversation}
+            runId={activeChat.runId}
+            onConversationUpdated={handleConversationUpdated}
+          />
+        ) : (
         <section class="relay-surface" aria-label="会话接力">
           {scanError && (
             <div class="notice notice-error" role="alert">
@@ -807,6 +929,7 @@ export default function App() {
             </button>
           </footer>
         </section>
+        )}
       </div>
 
       <div class="sr-only" aria-live="polite" aria-atomic="true">{liveMessage}</div>
@@ -843,6 +966,14 @@ export default function App() {
           </footer>
         </div>
       </dialog>
+
+      <NewChatDialog
+        open={newChatOpen}
+        agents={chatAgents}
+        defaultDirectory={typeof document !== "undefined" ? document.body.dataset.homeDir ?? "~" : "~"}
+        onClose={() => setNewChatOpen(false)}
+        onCreated={handleNewChat}
+      />
     </main>
   );
 }

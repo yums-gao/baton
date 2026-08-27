@@ -28,6 +28,8 @@ pub fn scan_all() -> ScanResult {
         (ProviderId::Opencode, scan_opencode()),
         (ProviderId::Kiro, scan_kiro()),
         (ProviderId::Cursor, scan_cursor()),
+        (ProviderId::Devin, scan_devin()),
+        (ProviderId::Agy, scan_agy()),
     ] {
         match result {
             Ok(mut found) => sessions.append(&mut found),
@@ -64,6 +66,8 @@ pub fn find_session(source_key: &str) -> Result<SessionSummary> {
         "opencode" => scan_opencode(),
         "kiro" => scan_kiro(),
         "cursor" => scan_cursor(),
+        "devin" => scan_devin(),
+        "agy" => scan_agy(),
         _ => bail!("不支持的源 Agent"),
     }?;
     let mut summary = sessions
@@ -85,6 +89,8 @@ fn validate_source_path(summary: &mut SessionSummary) -> Result<()> {
         ProviderId::Pi => home.join(".pi/agent/sessions"),
         ProviderId::Kiro => home.join(".kiro/sessions/cli"),
         ProviderId::Cursor => home.join(".cursor/chats"),
+        ProviderId::Devin => home.join(".local/share/devin"),
+        ProviderId::Agy => home.join(".gemini/antigravity-cli"),
         ProviderId::Opencode => unreachable!(),
     };
     let root = root.canonicalize().context("源 Agent 的会话目录已不可用")?;
@@ -103,39 +109,51 @@ pub fn agent_registry() -> Vec<AgentInfo> {
     let definitions = [
         (
             ProviderId::Codex,
-            "codex",
+            ProviderId::Codex.binary(),
             home_path(&home, ".codex/sessions"),
             "上下文启动",
         ),
         (
             ProviderId::Claude,
-            "claude",
+            ProviderId::Claude.binary(),
             home_path(&home, ".claude/projects"),
             "上下文启动",
         ),
         (
             ProviderId::Pi,
-            "pi",
+            ProviderId::Pi.binary(),
             home_path(&home, ".pi/agent/sessions"),
             "上下文启动",
         ),
         (
             ProviderId::Opencode,
-            "opencode",
+            ProviderId::Opencode.binary(),
             home_path(&home, ".local/share/opencode/opencode.db"),
             "上下文启动",
         ),
         (
             ProviderId::Kiro,
-            "kiro-cli",
+            ProviderId::Kiro.binary(),
             home_path(&home, ".kiro/sessions/cli"),
             "上下文启动",
         ),
         (
             ProviderId::Cursor,
-            "agent",
+            ProviderId::Cursor.binary(),
             home_path(&home, ".cursor/chats"),
             "工作区接力",
+        ),
+        (
+            ProviderId::Devin,
+            ProviderId::Devin.binary(),
+            home_path(&home, ".local/share/devin/sessions.db"),
+            "上下文启动",
+        ),
+        (
+            ProviderId::Agy,
+            ProviderId::Agy.binary(),
+            home_path(&home, ".gemini/antigravity-cli/conversation_summaries.db"),
+            "上下文启动",
         ),
     ];
 
@@ -168,6 +186,8 @@ pub fn resolve_executable(binary: &str) -> Option<PathBuf> {
     [
         home.join(".local/bin").join(binary),
         home.join(".cargo/bin").join(binary),
+        home.join(".opencode/bin").join(binary),
+        home.join(".gemini/antigravity-cli/bin").join(binary),
         PathBuf::from("/opt/homebrew/bin").join(binary),
         PathBuf::from("/usr/local/bin").join(binary),
         PathBuf::from("/usr/bin").join(binary),
@@ -417,6 +437,94 @@ fn scan_cursor() -> Result<Vec<SessionSummary>> {
             })
         })
         .collect())
+}
+
+/// Discover Devin CLI sessions from its local SQLite database.
+/// The schema is not officially documented; we read defensively and fall back
+/// to an empty list on any error rather than crashing the scan.
+fn scan_devin() -> Result<Vec<SessionSummary>> {
+    let home = dirs::home_dir().context("无法定位用户目录")?;
+    let db = home.join(".local/share/devin/sessions.db");
+    if !db.exists() {
+        return Ok(Vec::new());
+    }
+    let connection = open_read_only(&db)?;
+    let mut stmt = match connection.prepare(
+        "SELECT id, COALESCE(working_directory, ''), COALESCE(title, ''), \
+         COALESCE(last_activity_at, 0) \
+         FROM sessions ORDER BY last_activity_at DESC LIMIT ?1",
+    ) {
+        Ok(stmt) => stmt,
+        Err(_) => return Ok(Vec::new()),
+    };
+    let rows = stmt.query_map([MAX_SESSIONS_PER_PROVIDER as i64], |row| {
+        let id: String = row.get(0)?;
+        let workspace: String = row.get(1)?;
+        let title: String = row.get(2)?;
+        let updated: i64 = row.get(3)?;
+        Ok(SessionSummary {
+            key: format!("devin:{id}"),
+            provider: ProviderId::Devin,
+            session_id: id.clone(),
+            title: usable_title(&title, "", "未命名 Devin 会话"),
+            workspace: non_empty(workspace),
+            created_at_ms: None,
+            updated_at_ms: updated,
+            locator: id,
+            size_bytes: None,
+            message_count: None,
+            branch: None,
+            model: None,
+        })
+    });
+    match rows {
+        Ok(mapped) => Ok(mapped.filter_map(Result::ok).collect()),
+        Err(_) => Ok(Vec::new()),
+    }
+}
+
+/// Discover AGY (Antigravity CLI) sessions from its local summary database.
+/// The full conversation store is partly cloud-backed; we only read the local
+/// summary index for the session list.
+fn scan_agy() -> Result<Vec<SessionSummary>> {
+    let home = dirs::home_dir().context("无法定位用户目录")?;
+    let db = home.join(".gemini/antigravity-cli/conversation_summaries.db");
+    if !db.exists() {
+        return Ok(Vec::new());
+    }
+    let connection = open_read_only(&db)?;
+    let mut stmt = match connection.prepare(
+        "SELECT id, COALESCE(title, ''), COALESCE(cwd, ''), \
+         COALESCE(updated_at, 0) \
+         FROM conversation_summaries ORDER BY updated_at DESC LIMIT ?1",
+    ) {
+        Ok(stmt) => stmt,
+        Err(_) => return Ok(Vec::new()),
+    };
+    let rows = stmt.query_map([MAX_SESSIONS_PER_PROVIDER as i64], |row| {
+        let id: String = row.get(0)?;
+        let title: String = row.get(1)?;
+        let workspace: String = row.get(2)?;
+        let updated: i64 = row.get(3)?;
+        Ok(SessionSummary {
+            key: format!("agy:{id}"),
+            provider: ProviderId::Agy,
+            session_id: id.clone(),
+            title: usable_title(&title, "", "未命名 AGY 会话"),
+            workspace: non_empty(workspace),
+            created_at_ms: None,
+            updated_at_ms: updated,
+            locator: id,
+            size_bytes: None,
+            message_count: None,
+            branch: None,
+            model: None,
+        })
+    });
+    match rows {
+        Ok(mapped) => Ok(mapped.filter_map(Result::ok).collect()),
+        Err(_) => Ok(Vec::new()),
+    }
 }
 
 fn parse_jsonl_summary(path: &Path, provider: ProviderId) -> Result<SessionSummary> {

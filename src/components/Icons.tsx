@@ -60,7 +60,13 @@ export function SettingsIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" />
-      <path d="M19 13.6v-3.2l-2-.5a6 6 0 0 0-.7-1.6l1.1-1.8-2.3-2.3-1.8 1.1a6 6 0 0 0-1.6-.7l-.5-2H8l-.5 2a6 6 0 0 0-1.6.7L4.1 4.2 1.8 6.5l1.1 1.8a6 6 0 0 0-.7 1.6l-2 .5v3.2l2 .5a6 6 0 0 0 .7 1.6l-1.1 1.8 2.3 2.3 1.8-1.1a6 6 0 0 0 1.6.7l.5 2h3.2l.5-2a6 6 0 0 0 1.6-.7l1.8 1.1 2.3-2.3-1.1-1.8a6 6 0 0 0 .7-1.6l2-.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" transform="translate(2) scale(.83)" />
+      <path
+        d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.5 1a7.5 7.5 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.4-2-1.6Z"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.6"
+      />
     </Icon>
   );
 }
@@ -112,5 +118,15 @@ export function CloseIcon(props: IconProps) {
     <Icon {...props}>
       <path d="M6 6 18 18M18 6 6 18" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" />
     </Icon>
+  );
+}
+
+export function Spinner({ size = 14 }: { size?: number }) {
+  return (
+    <span
+      class="spinner"
+      aria-hidden="true"
+      style={`width:${size}px;height:${size}px`}
+    />
   );
 }

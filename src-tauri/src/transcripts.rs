@@ -84,6 +84,18 @@ pub fn load(summary: &SessionSummary) -> Result<LoadedTranscript> {
         ProviderId::Opencode => parse_opencode(&summary.session_id)?,
         ProviderId::Kiro => parse_kiro(Path::new(&summary.locator))?,
         ProviderId::Cursor => parse_cursor(Path::new(&summary.locator))?,
+        // Devin and AGY transcript parsing is not wired yet; their sessions are
+        // still listed by discovery, but handoff from them is not supported.
+        ProviderId::Devin | ProviderId::Agy => {
+            return Ok(LoadedTranscript {
+                messages: Vec::new(),
+                warnings: vec![format!(
+                    "{} 的会话正文解析尚未实现，接力包仅包含元数据。",
+                    summary.provider.display_name()
+                )],
+                git_status: None,
+            });
+        }
     };
 
     let messages = bounded_and_redacted(messages, &mut warnings);

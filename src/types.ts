@@ -4,7 +4,9 @@ export type ProviderId =
   | "pi"
   | "opencode"
   | "kiro"
-  | "cursor";
+  | "cursor"
+  | "devin"
+  | "agy";
 
 export interface AgentInfo {
   id: ProviderId;
@@ -57,4 +59,69 @@ export interface HandoffResult {
 export interface LaunchResult {
   opened: boolean;
   message: string;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Chat Hub types
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type ConversationStatus =
+  | "idle"
+  | "running"
+  | "waitingForUser"
+  | "error"
+  | "completed";
+
+export type ConversationOrigin = "batonCreated" | "discovered";
+
+export interface BatonConversation {
+  id: string;
+  agent: ProviderId;
+  nativeSessionId: string | null;
+  title: string;
+  workingDirectory: string;
+  createdAtMs: number;
+  updatedAtMs: number;
+  status: ConversationStatus;
+  origin: ConversationOrigin;
+  sourceKey: string | null;
+}
+
+export interface ConversationHandle {
+  conversation: BatonConversation;
+  runId: string;
+}
+
+export interface StartRequest {
+  agent: ProviderId;
+  workingDirectory: string;
+  prompt: string;
+  nativeSessionId?: string | null;
+}
+
+export interface SendMessageRequest {
+  conversationId: string;
+  prompt: string;
+}
+
+export type NormalizedEvent =
+  | { type: "sessionCreated"; nativeSessionId: string | null }
+  | { type: "userMessage"; content: string }
+  | { type: "assistantMessage"; content: string }
+  | { type: "reasoningStatus"; text: string }
+  | { type: "toolCallStarted"; tool: string; summary: string }
+  | { type: "toolCallCompleted"; tool: string; summary: string; detail: string | null }
+  | { type: "fileRead"; path: string }
+  | { type: "fileChanged"; path: string; added: number | null; removed: number | null }
+  | { type: "commandStarted"; command: string }
+  | { type: "commandCompleted"; command: string; exitCode: number | null; summary: string }
+  | { type: "search"; query: string }
+  | { type: "approvalRequired"; tool: string; command: string; requestId: string }
+  | { type: "usage"; inputTokens: number | null; outputTokens: number | null; costUsd: number | null }
+  | { type: "error"; message: string; recoverable: boolean }
+  | { type: "turnCompleted" };
+
+export interface EventPayload {
+  runId: string;
+  event: NormalizedEvent;
 }

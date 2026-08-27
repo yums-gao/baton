@@ -280,14 +280,7 @@ fn escape_markdown_payload(value: &str) -> String {
 }
 
 fn target_executable(target: ProviderId) -> &'static str {
-    match target {
-        ProviderId::Codex => "codex",
-        ProviderId::Claude => "claude",
-        ProviderId::Pi => "pi",
-        ProviderId::Opencode => "opencode",
-        ProviderId::Kiro => "kiro-cli",
-        ProviderId::Cursor => "agent",
-    }
+    target.binary()
 }
 
 fn target_arguments(
@@ -317,6 +310,19 @@ fn target_arguments(
         ProviderId::Cursor => vec![
             "--workspace".to_string(),
             workspace,
+            "--add-dir".to_string(),
+            bundle_dir,
+            prompt.to_string(),
+        ],
+        ProviderId::Devin => vec![
+            "-C".to_string(),
+            workspace,
+            "--add-dir".to_string(),
+            bundle_dir,
+            "--".to_string(),
+            prompt.to_string(),
+        ],
+        ProviderId::Agy => vec![
             "--add-dir".to_string(),
             bundle_dir,
             prompt.to_string(),
